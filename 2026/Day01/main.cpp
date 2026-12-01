@@ -1,4 +1,4 @@
-#include "../AoCElf.hpp"
+#include "../AoCpp.hpp"
 
 using namespace std;
 
@@ -22,18 +22,14 @@ int main()
         id_count.push_back(e);
 
     // Sort by number of occurences (most common ID first)
-    sort(id_count.begin(), id_count.end(),
-        [](const pair<int, int>& a, const pair<int, int>& b) {
-            return a.second > b.second;
-        }
-    );
+    sort(id_count.begin(), id_count.end(), [](const auto& a, const auto& b) {
+        return a.second > b.second;
+    });
 
     // Extract the ID's and store them in a new vector
     vector<int> sorted_ids;
     for (pair<int, int> e : id_count)
         sorted_ids.push_back(e.first);
-
-
 
     aoc::answer_part_1 = sorted_ids[0] * sorted_ids[1] * sorted_ids[2];
 

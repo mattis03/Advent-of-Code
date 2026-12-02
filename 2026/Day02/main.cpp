@@ -2,73 +2,33 @@
 
 int main()
 {
-    std::string pattern = "roygbv";
+    std::string waypoints = "roygbv";
+    std::string program = aoc::input[0];
     int position = 0;
 
-    for (char c : aoc::input[0])
-    {
-        if (c == pattern[position % pattern.length()])
-        {
-            aoc::answer_part_1++;
-            position++;
-        }
+    auto move_to_waypoint = [&](char target_waypoint) {
+        while (waypoints[++position % waypoints.length()] != target_waypoint);
+    };
 
-        while (c != pattern[position % pattern.length()])
-        {
-            position++;
-            aoc::answer_part_1++;
-        }
-    }
+    // --- Part 1 ---
 
+    for (char target_waypoint : program)
+        move_to_waypoint(target_waypoint);
+    
+    aoc::answer_part_1 = position;
 
-    std::unordered_map<char, int> waypoints = {{'r', 0},
-                                               {'o', 0},
-                                               {'y', 0},
-                                               {'g', 0},
-                                               {'b', 0},
-                                               {'v', 0}};
-
-    int waypoints_remaining = 0;                                            
-    for (char c : aoc::input[0])
-    {
-        waypoints[c]++;
-        waypoints_remaining++;
-    }
+    // --- Part 2 ---
 
     position = 0;
-
-    while (waypoints_remaining > 0)
-    {
-        char best_instruction = ' ';
-        int best_instruction_distance = 0;
-
-        for (char instruction : "roygbv")
-        {
-            if (waypoints[instruction] == 0)
-                continue;
-
-            int distance = 0;
-
-            if (instruction == pattern[(position + distance) % pattern.length()])
-                distance++;
-
-            while (instruction != pattern[(position + distance) % pattern.length()])
-                distance++;
-
-            if (distance > best_instruction_distance)
-            {
-                best_instruction_distance = distance;
-                best_instruction = instruction;
-            }
-        }
-
-        waypoints[best_instruction]--;
-        waypoints_remaining--;
-        position += best_instruction_distance;
-
-        aoc::answer_part_2 += best_instruction_distance;
-    }
+    std::unordered_map<char, int> waypoint_counts;
+    for (char waypoint : waypoints)
+        waypoint_counts[waypoint] = std::count(program.begin(), program.end(), waypoint);
     
+    for (char target_waypoint : "rvbgyo")
+        for (int i = 0; i < waypoint_counts[target_waypoint]; i++)
+            move_to_waypoint(target_waypoint);
+    
+    aoc::answer_part_2 = position;
 
     return 0;
 }

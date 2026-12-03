@@ -6,63 +6,58 @@ int main()
 
     int square_max_size = grid.width();
 
-    int num_squares = 0;
+    // --- Part 1 ---
 
-    for (int s = square_max_size; s >= 1; s--)
+    for (int s = 1; s <= square_max_size; s++)
     {
         for (std::size_t x = 0; x < grid.width() - s; x++)
+        for (std::size_t y = 0; y < grid.height() - s; y++)
         {
-            for (std::size_t y = 0; y < grid.height() - s; y++)
-            {
-                aoc::point tl(x, y);
-                aoc::point tr(x + s, y);
-                aoc::point bl(x, y + s);
-                aoc::point br(x + s, y + s);
+            aoc::point tl(x, y);
+            aoc::point tr(x + s, y);
+            aoc::point bl(x, y + s);
+            aoc::point br(x + s, y + s);
 
-                if (grid.at(tl.x, tl.y) == '#' &&
-                    grid.at(tr.x, tr.y) == '#' &&
-                    grid.at(bl.x, bl.y) == '#' &&
-                    grid.at(br.x, br.y) == '#')
-                    num_squares++;
+            if (grid.at(tl) == '#' &&
+                grid.at(tr) == '#' &&
+                grid.at(bl) == '#' &&
+                grid.at(br) == '#')
+            {
+                aoc::answer_part_1++;
             }
         }
     }
 
-    aoc::answer_part_1 = num_squares;
+    // --- Part 2 ---
 
-
-
-    num_squares = 0;
-
-    for (int s = square_max_size; s >= 1; s--)
+    for (int s = 1; s <= square_max_size; s++)
     {
         for (std::size_t x = 0; x < grid.width() - s; x++)
+        for (std::size_t y = 0; y < grid.height() - s; y++)
         {
-            for (std::size_t y = 0; y < grid.height() - s; y++)
-            {
-                aoc::point tl(x, y);
-                aoc::point tr(x + s, y);
-                aoc::point bl(x, y + s);
-                aoc::point br(x + s, y + s);
+            aoc::point tl(x, y);
+            aoc::point tr(x + s, y);
+            aoc::point bl(x, y + s);
+            aoc::point br(x + s, y + s);
 
-                for (int i = 0; i < s; i++)
+            for (int i = 0; i < s; i++)
+            {
+                if (grid.at(tl) == '#' &&
+                    grid.at(tr) == '#' &&
+                    grid.at(bl) == '#' &&
+                    grid.at(br) == '#')
                 {
-                    if (grid.at(tl.x, tl.y) == '#' &&
-                        grid.at(tr.x, tr.y) == '#' &&
-                        grid.at(bl.x, bl.y) == '#' &&
-                        grid.at(br.x, br.y) == '#')
-                        num_squares++;
-
-                    tl.x++;
-                    tr.y++;
-                    bl.y--;
-                    br.x--;
+                    aoc::answer_part_2++;
                 }
+
+                // Rotate the square one step
+                tl.x++;
+                tr.y++;
+                bl.y--;
+                br.x--;
             }
         }
     }
-
-    aoc::answer_part_2 = num_squares;
 
     return 0;
 }

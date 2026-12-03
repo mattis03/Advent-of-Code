@@ -29,13 +29,15 @@ namespace aoc
         int x = 0;
         int y = 0;
 
-        point operator+(const point& p) const { return {x + p.x, y + p.y}; }
-        point operator-(const point& p) const { return {x - p.x, y - p.y}; }
-        point operator*(int i)          const { return {x * i, y * i}; }
+        point operator+(point p) const { return {x + p.x, y + p.y}; }
+        point operator-(point p) const { return {x - p.x, y - p.y}; }
+        point operator*(int i)   const { return {x * i, y * i}; }
 
-        void operator+=(const point& p) { x += p.x; y += p.y; }
-        void operator-=(const point& p) { x -= p.x; y -= p.y; }
-        void operator*=(int i)          { x *= i; y *= i; }
+        void operator+=(point p) { x += p.x; y += p.y; }
+        void operator-=(point p) { x -= p.x; y -= p.y; }
+        void operator*=(int i)   { x *= i; y *= i; }
+
+        friend point operator*(int i, point p) { return p * i; }
 
         bool operator==(const point&) const = default;
 
@@ -60,6 +62,9 @@ namespace aoc
 
               T& at(std::size_t x, std::size_t y)       { return m_data.at(x + y * m_width); }
         const T& at(std::size_t x, std::size_t y) const { return m_data.at(x + y * m_width); }
+
+              T& at(aoc::point p)       { return (*this).at(p.x, p.y); }
+        const T& at(aoc::point p) const { return (*this).at(p.x, p.y); }
 
     private:
         std::size_t m_width;
@@ -159,9 +164,9 @@ namespace str
         );
     }
 
-    std::vector<int64_t> extract_numbers(std::string_view s)
+    std::vector<std::int64_t> extract_numbers(std::string_view s)
     {        
-        std::vector<int64_t> numbers;
+        std::vector<std::int64_t> numbers;
         
         while (true)
         {
@@ -178,7 +183,7 @@ namespace str
                 ? s.length() - start
                 : end - start;
             
-            int64_t number;
+            std::int64_t number;
             std::from_chars(s.begin() + start, s.begin() + end, number);
             numbers.push_back(number);
             

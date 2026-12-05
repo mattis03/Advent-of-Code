@@ -1,116 +1,53 @@
 #include "../AoCpp.hpp"
 
-int powi(int a, int exp)
+bool test_color(std::string_view barcode, int color_index, int pattern_length)
 {
-    if (exp == 0)
-        return 1;
+    if (barcode[color_index] == '?')
+        return true;
+    
+    char color = barcode[color_index];
+    int start = color_index % pattern_length;
 
-    int res = a;
-    for (int i = 0; i < exp - 1; i++)
-        res *= a;
-    return res;
+    for (std::size_t i = start; i < barcode.length(); i += pattern_length)
+        if (barcode[i] != color && barcode[i] != '?')
+            return false;
+
+    return true;
 }
 
-std::vector<std::string> permute(std::string_view barcode)
+bool pattern_length_possible(std::string_view barcode, int pattern_length)
 {
-    if (barcode.find_first_of('?') == std::string_view::npos)
-    {
-        std::vector<std::string> v;
-        v.emplace_back(barcode);
-        return v;
-    }
+    for (std::size_t i = 0; i < barcode.length(); i++)
+        if (!test_color(barcode, i, pattern_length))
+            return false;
 
-    std::unordered_set<char> unique_colors;
-    std::vector<int> illegible_indices;
-
-    for (int i = 0; i < barcode.length(); i++)
-    {
-        if (barcode[i] == '?')
-            illegible_indices.push_back(i);
-        else
-            unique_colors.insert(barcode[i]);
-    }
-
-    std::string colors = "";
-    for (char c : unique_colors)
-        colors += c;
-
-    int num_permutations = powi(unique_colors.size(), illegible_indices.size());
-
-    std::vector<std::string> permutations;
-
-    for (int i = 0; i < num_permutations; i++)
-    {
-        std::string permutation(barcode);
-
-        for (int j = 0; j < illegible_indices.size(); j++)
-        {
-            int index = illegible_indices[j];
-            int color_index = (i / powi(colors.length(), j)) % colors.length();
-            permutation[index] = colors[color_index];
-        }
-
-        permutations.push_back(permutation);
-    }
-
-    return permutations;
+    return true;
 }
 
-int shortest_pattern(std::string_view repaired_barcode)
+int shortest_pattern(std::string_view barcode)
 {
-    for (int i = 1; i < repaired_barcode.length(); i++)
-    {
-        std::string_view pattern = repaired_barcode.substr(0, i);
-        
-        bool match = true;
-        for (int start = 0; start < repaired_barcode.length(); start+=pattern.length())
-        {
-            for (int j = 0; j < pattern.length(); j++)
-            {
-                if (start + j >= repaired_barcode.length())
-                    break;
+    for (std::size_t length = 1; length < barcode.length(); length++)
+        if (pattern_length_possible(barcode, length))
+            return length;
 
-                if (repaired_barcode[start + j] != pattern[j])
-                {
-                    match = false;
-                    break;
-                }
-
-            }
-            if (!match)
-                break;
-        }
-
-        if (match)
-            return i;
-    }
-
-    return repaired_barcode.length();
+    return barcode.length();
 }
 
 int main()
 {
+    // --- Part 1 ---
+    
     for (std::string_view barcode : aoc::input)
-    {
-        bool completely_illegible = std::count_if(barcode.begin(), barcode.end(), [](char c){ return c != '?'; }) == 0;
-        if (completely_illegible)
-        {
-            aoc::answer_part_1++;
-            continue;
-        }
+        aoc::answer_part_1 += shortest_pattern(barcode);
+    
+    // --- Part 2 ---
 
-        std::vector<std::string> permutations = permute(barcode);
+    std::string long_barcode;
+    
+    for (std::string_view barcode : aoc::input)
+        long_barcode += barcode;
 
-        int min = shortest_pattern(permutations[0]);
-
-        for (const std::string& repaired_barcode : permutations)
-        {
-            int shortest = shortest_pattern(repaired_barcode);
-            min = std::min(min, shortest);
-        }
-
-        aoc::answer_part_1 += min;
-    }
+    aoc::answer_part_2 = shortest_pattern(long_barcode);
 
     return 0;
 }

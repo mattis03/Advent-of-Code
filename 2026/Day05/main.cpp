@@ -1,6 +1,36 @@
 #include "../AoCpp.hpp"
 
-enum Instruction {
+#include <cassert>
+
+int replace(int n, int a, int b)
+{
+    std::string s = std::to_string(n);
+    char ca = a + '0';
+    char cb = b + '0';
+
+    for (std::size_t i = 0; i < s.length(); i++)
+        if (s[i] == ca)
+            s[i] = cb;
+
+    return std::stoi(s);
+}
+
+int octal(int n)
+{
+    int result = 0;
+    int i = 1;
+
+    while (n > 0)
+    {
+        result += (n % 8) * i;
+        n /= 8;
+        i *= 10;
+    }
+
+    return result;
+}
+
+enum class Instruction {
     APPEND,
     MULTIPLY,
     DIVIDE,
@@ -9,94 +39,55 @@ enum Instruction {
     BACKSPACE
 };
 
-int pow(int a, int b)
-{
-    if (a == 0)
-        return 1;
-    int res = 1;
-    for (int i = 0; i < b; i++)
-        res *= a;
-    return res;
-}
-
 struct button {
     Instruction instruction;
-    int operand_1;
-    int operand_2;
+    int A;
+    int B;
 
     int push(int x)
     {
-        std::string s = std::to_string(x);
-        int res = 0;
-        int n = 0;
-
         switch (instruction)
         {
-        case APPEND:
-            return x * 10 + operand_1;
-        case MULTIPLY:
-            return x * operand_1;
-        case DIVIDE:
-            return x / operand_1;
-        case REPLACE:
-            while (s.find(operand_1 + '0') != std::string::npos)
-                s[s.find(operand_1 + '0')] = operand_2 + '0';
-            return std::stoi(s);
-        case OCTAL:
-            while (x > 0)
-            {
-                res += (x % 8) * pow(10, n);
-                x /= 8;
-                n++;
-            }
-            return res;
-
-        case BACKSPACE:
-            return x / 10;
+        case Instruction::APPEND:    return x * 10 + A;
+        case Instruction::MULTIPLY:  return x * A;
+        case Instruction::DIVIDE:    return x / A;
+        case Instruction::REPLACE:   return replace(x, A, B);
+        case Instruction::OCTAL:     return octal(x);
+        case Instruction::BACKSPACE: return x / 10;
         };
 
-        return 0;
+        assert(false);
     }
 };
 
 std::vector<button> buttons;
+std::unordered_set<int> unique_numbers;
 
-std::vector<std::vector<button>> permute(int n)
+void dfs_part_1(int number = 0, int depth = 0)
 {
-    std::vector<std::vector<button>> permutations;
+    unique_numbers.insert(number);
 
-    for (int i = 0; i < pow(buttons.size(), n); i++)
-    {
-        std::vector<button> permutation;
-        for (int j = 0; j < n; j++)
-        {
-            int index = (i / pow(buttons.size(), j)) % buttons.size();
-            permutation.push_back(buttons[index]);
-        }
-
-        permutations.push_back(permutation);
-    }
-
-    return permutations;
-}
-
-std::set<int> numbers;
-
-void dfs(int number)
-{
+    if (depth == 3)
+        return;
+        
     for (button b : buttons)
     {
         int next_number = b.push(number);
+        dfs_part_1(next_number, depth + 1);
+    }
+}
 
-        if (next_number > 9999)
-            continue;
+void dfs_part_2(int number = 0)
+{
+    if (unique_numbers.contains(number) || number > 9999)
+        return;
 
-        if (numbers.contains(next_number))
-            continue;
+    unique_numbers.insert(number);
 
-        numbers.insert(next_number);
-
-        dfs(next_number);
+    for (button b : buttons)
+    {
+        int next_number = b.push(number);
+        dfs_part_2(next_number);
     }
 }
 
@@ -104,73 +95,40 @@ int main()
 {
     for (std::string_view s : str::split(aoc::input[0]))
     {
+        std::vector<std::int64_t> numbers = str::extract_numbers(s);
+
         button b;
-        if (s.length() == 3)
-        {
-            b.instruction = APPEND;
-            b.operand_1 = s[1] - '0';
-        }
-        else if (s.find('*') != std::string::npos)
-        {
-            b.instruction = MULTIPLY;
-            b.operand_1 = s[2] - '0';
-        }
+        b.A = numbers.size() >= 1 ? numbers[0] : 0;
+        b.B = numbers.size() >= 2 ? numbers[1] : 0;
+
+        if (s.find('*') != std::string::npos)
+            b.instruction = Instruction::MULTIPLY;
         else if (s.find('/') != std::string::npos)
-        {
-            b.instruction = DIVIDE;
-            b.operand_1 = s[2] - '0';
-        }
+            b.instruction = Instruction::DIVIDE;
         else if (s.find("->") != std::string::npos)
-        {
-            b.instruction = REPLACE;
-            b.operand_1 = s[1] - '0';
-            b.operand_2 = s[4] - '0';
-        }
+            b.instruction = Instruction::REPLACE;
         else if (s.find("oct") != std::string::npos)
-        {
-            b.instruction = OCTAL;
-        }
+            b.instruction = Instruction::OCTAL;
+        else if (s.find("bksp") != std::string::npos)
+            b.instruction = Instruction::BACKSPACE;
         else
-        {
-            b.instruction = BACKSPACE;
-        }
+            b.instruction = Instruction::APPEND;
 
         buttons.push_back(b);
     }
 
+    // --- Part 1 ---
 
-
-    for (std::vector<button> b : permute(3))
-    {
-        int number = 0;
-        number = b[0].push(number);
-        number = b[1].push(number);
-        number = b[2].push(number);
-        numbers.insert(number);
-    }
-    for (std::vector<button> b : permute(2))
-    {
-        int number = 0;
-        number = b[0].push(number);
-        number = b[1].push(number);
-        numbers.insert(number);
-    }
-    for (std::vector<button> b : permute(1))
-    {
-        int number = 0;
-        number = b[0].push(number);
-        numbers.insert(number);
-    }
-
-    for (int i : numbers)
+    dfs_part_1();
+    for (int i : unique_numbers)
         aoc::answer_part_1 += i;
 
-    numbers.clear();
-    dfs(0);
+    // --- Part 2 ---
 
-    for (int i : numbers)
+    unique_numbers.clear();
+    dfs_part_2();
+    for (int i : unique_numbers)
         aoc::answer_part_2 += i;
-    
 
     return 0;
 }

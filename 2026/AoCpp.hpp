@@ -24,6 +24,9 @@ namespace aoc
     std::int64_t answer_part_1 = 0;
     std::int64_t answer_part_2 = 0;
 
+    std::string answerstr_part_1 = "";
+    std::string answerstr_part_2 = "";
+
     struct point
     {
         int x = 0;
@@ -119,6 +122,17 @@ namespace aoc
             std::cout << "\n";
     }
 }
+
+template <>
+struct std::hash<aoc::point>
+{
+    std::size_t operator()(aoc::point p) const
+    {
+        std::size_t x = static_cast<std::size_t>(p.x);
+        std::size_t y = static_cast<std::size_t>(p.y);
+        return (x << 32) | y;
+    }
+};
 
 namespace str
 {
@@ -248,10 +262,16 @@ namespace
 
             std::cout << ":::::::::::::::::::::\n";
 
-            if (aoc::answer_part_1 != 0)
+            if (!aoc::answerstr_part_1.empty())
+                std::cout << "* Part 1: " << aoc::answerstr_part_1 << "\n";
+
+            else if (aoc::answer_part_1 != 0)
                 std::cout << "* Part 1: " << aoc::answer_part_1 << "\n";
 
-            if (aoc::answer_part_2 != 0)
+            if (!aoc::answerstr_part_2.empty())
+                std::cout << "* Part 2: " << aoc::answerstr_part_2 << "\n";
+
+            else if (aoc::answer_part_2 != 0)
                 std::cout << "* Part 2: " << aoc::answer_part_2 << "\n";
 
             std::cout << ":::::::::::::::::::::\n";

@@ -128,8 +128,8 @@ struct std::hash<aoc::point>
 {
     std::size_t operator()(aoc::point p) const
     {
-        std::size_t x = static_cast<std::size_t>(p.x);
-        std::size_t y = static_cast<std::size_t>(p.y);
+        std::uint64_t x = static_cast<std::uint32_t>(p.x);
+        std::uint64_t y = static_cast<std::uint32_t>(p.y);
         return (x << 32) | y;
     }
 };

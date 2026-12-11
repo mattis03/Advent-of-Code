@@ -57,7 +57,7 @@ namespace aoc
         grid(std::size_t width, std::size_t height)
             : m_width(width)
             , m_height(height)
-            , m_data(width * height, {})
+            , m_data(width * height, T{})
         {}
 
         std::size_t width()  const { return m_width;  }
